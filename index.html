@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141519">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Vocal FX">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Vocal FX Pedalboard</title>
+<meta name="claude:search" content="A browser vocal effects studio laid out like a guitar pedalboard. Record or upload a sung vocal, switch on EQ, compressor, chorus, echo and reverb pedals with wet/dry sliders, preview live, and export the processed take as WAV or MP3. Dark stage-style board with colourful pedals and a waveform deck.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful but precise, a music tool you trust on stage
+   IDEA: a guitarist's pedalboard, one stompbox per effect, chained left to right
+   PICTURE: the waveform deck with a running playhead, then the coloured pedals
+   COLOUR and TYPE: stage-night charcoal, coral accent, each pedal its own enamel; Archivo 800 + Inter
+   LAYOUT: deck on top, transport under it, pedal grid wrapping, export bar last */
+:root{color-scheme:dark;--bg:#141519;--panel:#1e2027;--line:#2c2f38;--ink:#f1efe9;--mut:#a3a3ad;--acc:#ff5a4e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:max(clamp(20px,3vw,40px),env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) calc(clamp(20px,3vw,40px) + 70px + env(safe-area-inset-bottom)) max(4vw,16px,env(safe-area-inset-left));max-width:1240px;margin:0 auto}
+h1{font:800 clamp(30px,5vw,46px)/1.05 Archivo,sans-serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mut);margin:0;max-width:62ch}
+.deck{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:20px}
+.wave{position:relative;height:clamp(150px,24vw,230px);border-radius:12px;background:#0d0e11;overflow:hidden;cursor:pointer}
+.wave canvas{position:absolute;inset:0;width:100%;height:100%}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mut);padding:16px;pointer-events:none}
+.wave.drag{outline:2px dashed var(--acc);outline-offset:-6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+button,.btn,input{touch-action:manipulation}
+button,.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#272a33;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button:hover,.btn:hover{background:#30343f}
+button:focus-visible,.btn:focus-within,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.primary{background:var(--acc);border-color:var(--acc);color:#1a0d0b}
+button.rec[aria-pressed=true]{background:#d42d2d;border-color:#d42d2d;color:#fff}
+button[aria-pressed=true].tog{background:#3a3f4c;border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn input{display:none}
+.time{font:600 15px Inter;font-variant-numeric:tabular-nums;color:var(--mut);margin-left:auto;white-space:nowrap}
+.msg{color:#ffb4a8;font-size:14px;margin:10px 0 0;min-height:1em}
+.presets{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;margin-top:22px}
+.presets button{flex:none}
+h2{font:800 22px/1.1 Archivo,sans-serif;margin:26px 0 4px}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:14px;margin-top:12px}
+.ped{background:var(--c);color:var(--k);border-radius:16px;padding:14px 14px 16px;box-shadow:inset 0 2px 0 rgba(255,255,255,.25),0 8px 0 rgba(0,0,0,.35);display:flex;flex-direction:column;gap:8px;transition:filter .2s}
+.ped.off{filter:saturate(.25) brightness(.6)}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ph b{font:800 20px/1 Archivo,sans-serif}
+.ph small{display:block;font-size:13px;opacity:.75;font-weight:400;margin-top:3px}
+.led{width:12px;height:12px;border-radius:50%;background:#3b1010;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}
+.ped:not(.off) .led{background:#ff3b30;box-shadow:0 0 10px #ff3b30}
+.ctl label{display:flex;justify-content:space-between;font-size:13px;font-weight:600;gap:6px}
+.ctl output{font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.85}
+input[type=range]{width:100%;height:28px;margin:0;background:none;-webkit-appearance:none;appearance:none}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:rgba(0,0,0,.28)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:rgba(0,0,0,.28)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;margin-top:-8px;background:#202228;border:3px solid #e9e9ee}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#202228;border:3px solid #e9e9ee}
+.stomp{width:100%;justify-content:center;background:rgba(0,0,0,.25);border-color:rgba(0,0,0,.3);color:inherit;margin-top:auto}
+.stomp:hover{background:rgba(0,0,0,.35)}
+.seg{display:flex;gap:4px;background:rgba(0,0,0,.25);border-radius:999px;padding:3px}
+.seg button{flex:1;min-height:34px;padding:0 6px;font-size:13px;background:none;border:0;color:inherit}
+.seg button[aria-pressed=true]{background:rgba(255,255,255,.9);color:#111}
+.export{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:26px}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;display:none;gap:8px}
+.fab button{box-shadow:0 6px 20px rgba(0,0,0,.5);min-height:52px;padding:0 20px}
+@media(max-width:700px){.fab.show{display:flex}}
+@media(pointer:coarse){input[type=range]{height:40px}input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-11px}input[type=range]::-moz-range-thumb{width:22px;height:22px}}
+@media(max-width:600px){.time{margin-left:0;width:100%}.deck,.export{padding:12px;border-radius:14px}.row>button,.row>.btn{flex:1 1 auto;justify-content:center}.ph b{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.ped{transition:none}}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>Vocal FX pedalboard</h1>
+  <p class="sub">Record or drop in a vocal, stomp on the effects you want, and hear the result straight away. Everything runs in your browser, nothing is uploaded.</p>
+
+  <section class="deck" aria-label="Vocal track">
+    <div class="wave" id="wave"><canvas id="cv"></canvas><div class="empty" id="empty">Record your voice, drop an audio file here, or load the demo vocal to try the pedals.</div></div>
+    <div class="row">
+      <button class="primary" id="play" disabled>▶ Play</button>
+      <button class="rec" id="rec" aria-pressed="false">● Record</button>
+      <label class="btn">Upload file<input type="file" id="file" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.ogg"></label>
+      <button id="demo">Demo vocal</button>
+      <button class="tog" id="loop" aria-pressed="true">Loop</button>
+      <button class="tog" id="ab" aria-pressed="false" disabled>Hear original</button>
+      <button class="tog" id="mon" aria-pressed="false" title="Use headphones">Live mic through FX</button>
+      <span class="time" id="time">0:00 / 0:00</span>
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+  </section>
+
+  <div class="presets" id="presets" aria-label="Presets"></div>
+  <h2>Effects chain</h2>
+  <p class="note">Signal runs left to right: EQ, compressor, chorus, echo, reverb. Each pedal has its own on/off switch and wet/dry mix.</p>
+  <div class="board" id="board"></div>
+
+  <section class="export">
+    <h2 style="margin-top:0">Export</h2>
+    <div class="row">
+      <label class="ctl" style="flex:1 1 220px"><label>Output volume <output id="volo"></output></label><input type="range" id="vol" min="0" max="1.5" step="0.01"></label>
+      <button class="primary" id="wav" disabled>Save WAV</button>
+      <button id="mp3" disabled>Save MP3</button>
+      <button id="share" disabled hidden>Share</button>
+    </div>
+    <p class="note" id="xnote">The export includes the reverb and echo tails, and is gently limited so it never clips.</p>
+  </section>
+</div>
+<div class="fab" id="fab"><button class="tog" id="ab2" aria-pressed="false">Original</button><button class="primary" id="play2">▶ Play</button></div>
+<script>
+{
+const $=id=>document.getElementById(id);const inClaude=!!(window.claude&&window.claude.use);
+const DEF={eq:{on:1,mix:1,cut:90,low:1,mid:2,midF:3000,air:3},comp:{on:1,mix:1,thr:-22,ratio:4,gain:5},chorus:{on:0,mix:.3,rate:.7,depth:.5},echo:{on:0,mix:.22,time:330,fb:.3,tone:4500},reverb:{on:1,mix:.28,type:'hall',decay:2.2,pre:25,tone:8000},vol:.9};
+const PRESETS={'Pop vocal':{},'Big ballad hall':{reverb:{on:1,mix:.4,type:'hall',decay:3.4,pre:40,tone:7000},echo:{on:1,mix:.15,time:420,fb:.35,tone:3500}},'Intimate room':{reverb:{on:1,mix:.2,type:'room',decay:.9,pre:8,tone:9000},comp:{on:1,mix:1,thr:-18,ratio:3,gain:3}},'Shimmer plate':{reverb:{on:1,mix:.35,type:'plate',decay:2.6,pre:15,tone:12000},chorus:{on:1,mix:.3,rate:.5,depth:.5},eq:{on:1,mix:1,cut:110,low:-1,mid:2,midF:3500,air:6}},'Dreamy chorus':{chorus:{on:1,mix:.5,rate:1.1,depth:.8},reverb:{on:1,mix:.45,type:'hall',decay:4,pre:30,tone:6000},echo:{on:1,mix:.2,time:500,fb:.45,tone:3000}},'50s slapback':{echo:{on:1,mix:.35,time:110,fb:.1,tone:3000},reverb:{on:1,mix:.15,type:'room',decay:.8,pre:5,tone:6000},eq:{on:1,mix:1,cut:150,low:-3,mid:4,midF:2000,air:-2}},'Dry':{eq:{on:0},comp:{on:0},chorus:{on:0},echo:{on:0},reverb:{on:0}}};
+let S;
+const clone=o=>JSON.parse(JSON.stringify(o));
+const merge=p=>{const s=clone(DEF);for(const k in p)Object.assign(s[k],p[k]);return s};
+try{S=JSON.parse(localStorage.getItem('vocalfx'))}catch(e){}
+if(!S||!S.reverb)S=clone(DEF);
+const save=()=>{try{localStorage.setItem('vocalfx',JSON.stringify(S))}catch(e){}};
+const PEDALS=[
+ {k:'eq',n:'Vocal EQ',d:'Clean up and add sparkle',c:'#e9dfc6',t:'#1d1b16',ctl:[['cut','Low cut',20,300,1,'Hz'],['low','Warmth',-12,12,.5,'dB'],['mid','Presence',-12,12,.5,'dB'],['midF','Presence freq',800,6000,50,'Hz'],['air','Air',-12,12,.5,'dB']]},
+ {k:'comp',n:'Compressor',d:'Evens out loud and soft',c:'#d64545',t:'#fff',ctl:[['thr','Threshold',-50,0,1,'dB'],['ratio','Ratio',1,20,.5,':1'],['gain','Makeup',0,18,.5,'dB']]},
+ {k:'chorus',n:'Chorus',d:'Doubled, shimmering voice',c:'#2bb3a3',t:'#06201d',ctl:[['rate','Speed',.1,5,.05,'Hz'],['depth','Depth',0,1,.01,'%']]},
+ {k:'echo',n:'Echo',d:'Repeats that trail off',c:'#f0a020',t:'#2a1a00',ctl:[['time','Time',40,1200,5,'ms'],['fb','Repeats',0,.85,.01,'%'],['tone','Tone',800,12000,100,'Hz']]},
+ {k:'reverb',n:'Reverb',d:'Room, hall or plate space',c:'#3a6fd8',t:'#fff',type:1,ctl:[['decay','Size',.3,6,.1,'s'],['pre','Pre-delay',0,150,1,'ms'],['tone','Brightness',1500,16000,100,'Hz']]}];
+const fmt=(v,u)=>u==='%'?Math.round(v*100)+'%':u==='Hz'&&v>=1000?(v/1000).toFixed(1)+' kHz':u==='dB'?(v>0?'+':'')+(+v).toFixed(1)+' dB':u==='s'?(+v).toFixed(1)+' s':u===':1'?(+v)+':1':Math.round(v*100)/100+' '+u;
+$('board').innerHTML=PEDALS.map(p=>`<div class="ped" id="p-${p.k}" style="--c:${p.c};--k:${p.t}"><div class="ph"><div><b>${p.n}</b><small>${p.d}</small></div><span class="led"></span></div>${p.type?`<div class="seg" role="group" aria-label="Reverb type">${['room','hall','plate'].map(t=>`<button data-rt="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>`:''}${[['mix','Wet / dry',0,1,.01,'%'],...p.ctl].map(c=>`<div class="ctl"><label for="${p.k}-${c[0]}">${c[1]}<output id="${p.k}-${c[0]}-o"></output></label><input type="range" id="${p.k}-${c[0]}" data-p="${p.k}" data-c="${c[0]}" data-u="${c[5]}" min="${c[2]}" max="${c[3]}" step="${c[4]}"></div>`).join('')}<button class="stomp" data-stomp="${p.k}">On / off</button></div>`).join('');
+$('presets').innerHTML=Object.keys(PRESETS).map(n=>`<button data-pre="${n}">${n}</button>`).join('');
+function syncUI(){for(const i of document.querySelectorAll('[data-p]')){i.value=S[i.dataset.p][i.dataset.c];$(i.id+'-o').textContent=fmt(i.value,i.dataset.u)}
+ for(const p of PEDALS){const on=!!S[p.k].on;$('p-'+p.k).classList.toggle('off',!on);$('p-'+p.k).querySelector('.stomp').setAttribute("aria-pressed",on);$("p-"+p.k).querySelector(".stomp").textContent=on?"Bypass":"Switch on"}
+ for(const b of document.querySelectorAll('[data-rt]'))b.setAttribute('aria-pressed',b.dataset.rt===S.reverb.type);
+ $('vol').value=S.vol;$('volo').textContent=Math.round(S.vol*100)+'%'}
+
+/* ---------- audio graph, shared by live preview and offline export ---------- */
+const irCache={};
+function makeIR(ctx,type,decay){const sr=ctx.sampleRate,len=Math.floor(sr*(decay+.1)),b=ctx.createBuffer(2,len,sr);
+ const damp={room:.6,hall:.85,plate:.35}[type],er=type==='room'?[.007,.013,.019,.027,.034,.046]:type==='hall'?[.017,.029,.041,.057,.071]:[];
+ for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let y=0;
+  for(let i=0;i<len;i++){const t=i/sr,x=(Math.random()*2-1)*Math.exp(-6.9*t/decay),a=Math.max(.04,1-damp*t/decay);y+=a*(x-y);d[i]=type==='plate'?x*.6+y*.4:y}
+  er.forEach((t,j)=>{const i=Math.floor((t+ch*.0017)*sr);if(i<len)d[i]+=(j%2?-1:1)*.7*(1-j/8)});}
+ return b}
+function build(ctx){
+ const P=()=>ctx.createGain(),input=P(),fxOut=P(),raw=P(),master=P();
+ const stage=(inp,fxIn,fxOut2)=>{const dry=P(),wet=P(),out=P();inp.connect(dry);dry.connect(out);inp.connect(fxIn);fxOut2.connect(wet);wet.connect(out);return{dry,wet,out}};
+ const bq=(t,f)=>{const n=ctx.createBiquadFilter();n.type=t;n.frequency.value=f;return n};
+ // EQ
+ const hp=bq('highpass',90),ls=bq('lowshelf',200),pk=bq('peaking',3000),hs=bq('highshelf',9000);pk.Q.value=.9;hp.connect(ls);ls.connect(pk);pk.connect(hs);
+ const eq=stage(input,hp,hs);
+ // compressor
+ const cp=ctx.createDynamicsCompressor(),mk=P();cp.attack.value=.005;cp.release.value=.15;cp.knee.value=6;cp.connect(mk);
+ const co=stage(eq.out,cp,mk);
+ // chorus: two modulated delays panned wide
+ const chIn=P(),chOut=P(),lfos=[];
+ [[.018,-.7,1],[.026,.7,1.13]].forEach(([base,pan,r])=>{const d=ctx.createDelay(.1),o=ctx.createOscillator(),g=P(),pn=ctx.createStereoPanner();d.delayTime.value=base;o.connect(g);g.connect(d.delayTime);pn.pan.value=pan;chIn.connect(d);d.connect(pn);pn.connect(chOut);lfos.push({o,g,r});o.start(0)});
+ const ch=stage(co.out,chIn,chOut);
+ // echo with filtered feedback
+ const ed=ctx.createDelay(2),elp=bq('lowpass',4500),efb=P(),eOut=P();ed.connect(elp);elp.connect(efb);efb.connect(ed);elp.connect(eOut);
+ const ec=stage(ch.out,ed,eOut);
+ // reverb
+ const pd=ctx.createDelay(1),cv=ctx.createConvolver(),rlp=bq('lowpass',8000);pd.connect(cv);cv.connect(rlp);
+ const rv=stage(ec.out,pd,rlp);
+ rv.out.connect(fxOut);fxOut.connect(master);input.connect(raw);raw.connect(master);
+ let irKey='';
+ function update(s,bypass,now){const t=now?0:.03,set=(p,v)=>now?p.value=v:p.setTargetAtTime(v,ctx.currentTime,t);
+  const mix=(st,o,lin)=>{const m=o.mix;set(st.dry.gain,o.on?(lin?1-m:Math.cos(m*Math.PI/2)):1);set(st.wet.gain,o.on?(lin?m:Math.sin(m*Math.PI/2)):0)};
+  mix(eq,s.eq,1);mix(co,s.comp,1);mix(ch,s.chorus);mix(ec,s.echo);mix(rv,s.reverb);
+  set(hp.frequency,s.eq.cut);set(ls.gain,s.eq.low);set(pk.gain,s.eq.mid);set(pk.frequency,s.eq.midF);set(hs.gain,s.eq.air);
+  set(cp.threshold,s.comp.thr);set(cp.ratio,s.comp.ratio);set(mk.gain,10**(s.comp.gain/20));
+  lfos.forEach(l=>{set(l.o.frequency,s.chorus.rate*l.r);set(l.g.gain,.002+s.chorus.depth*.005)});
+  set(ed.delayTime,s.echo.time/1000);set(efb.gain,s.echo.fb);set(elp.frequency,s.echo.tone);
+  set(pd.delayTime,s.reverb.pre/1000);set(rlp.frequency,s.reverb.tone);
+  const k=s.reverb.type+s.reverb.decay;if(k!==irKey){irKey=k;cv.buffer=irCache[k+ctx.sampleRate]||(irCache[k+ctx.sampleRate]=makeIR(ctx,s.reverb.type,s.reverb.decay))}
+  set(fxOut.gain,bypass?0:1);set(raw.gain,bypass?1:0);set(master.gain,s.vol)}
+ return{input,master,update}}
+
+/* ---------- live engine ---------- */
+let ctx,chain,an,buf=null,src=null,startAt=0,pos=0,playing=false,bypass=false,loop=true,peaks=null,micStream=null,micSrc=null,rec=null,recT0=0,recAn=null,ticking=false;
+function ensure(){try{if(navigator.audioSession&&!micStream)navigator.audioSession.type='playback'}catch(e){}if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();chain=build(ctx);an=ctx.createAnalyser();an.fftSize=2048;chain.master.connect(an);an.connect(ctx.destination);chain.update(S,bypass,1)}if(ctx.state==='suspended')ctx.resume();return ctx}
+const msg=t=>$('msg').textContent=t||'';
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function cur(){if(!buf)return 0;if(!playing)return pos;let p=ctx.currentTime-startAt;return loop?p%buf.duration:Math.min(p,buf.duration)}
+function play(from){ensure();stop(true);src=ctx.createBufferSource();src.buffer=buf;src.loop=loop;src.connect(chain.input);startAt=ctx.currentTime-from;src.start(0,from);playing=true;
+ const me=src;src.onended=()=>{if(src===me&&!loop){playing=false;pos=0;ui()}};ui();tick()}
+function stop(keep){if(src){const s=src;src=null;try{s.stop()}catch(e){}s.disconnect()}if(playing&&!keep)pos=cur();playing=false;ui()}
+function ui(){$('play').disabled=!buf;$('play').textContent=playing?'❚❚ Pause':'▶ Play';$('ab').disabled=!buf;$('wav').disabled=$('mp3').disabled=!buf;$('empty').style.display=buf||rec||micSrc?'none':'grid';
+ $('fab').classList.toggle('show',!!buf);$('play2').textContent=$('play').textContent;$('ab2').setAttribute('aria-pressed',bypass);$('share').disabled=!buf;
+ $('time').textContent=rec?'Recording '+mmss((performance.now()-recT0)/1000):mmss(cur())+' / '+mmss(buf?buf.duration:0)}
+function setBuffer(b,label){stop();buf=b;pos=0;peaks=null;draw();msg(label);ui()}
+async function decode(ab){ensure();try{setBuffer(await ctx.decodeAudioData(ab),'')}catch(e){msg('That file could not be read as audio. Try a WAV, MP3, M4A or OGG file.')}}
+
+/* ---------- waveform ---------- */
+const cvs=$('cv'),g=cvs.getContext('2d');
+function draw(){const W=cvs.clientWidth,H=cvs.clientHeight,r=devicePixelRatio||1;if(cvs.width!==W*r||cvs.height!==H*r){cvs.width=W*r;cvs.height=H*r;peaks=null}
+ g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,H);
+ const sc=rec?recAn:micSrc?an:null;if(sc){const d=new Float32Array(sc.fftSize);sc.getFloatTimeDomainData(d);g.strokeStyle='#ff5a4e';g.lineWidth=2;g.beginPath();for(let x=0;x<W;x++){const v=d[Math.floor(x/W*d.length)];g[x?'lineTo':'moveTo'](x,H/2-v*H*.45)}g.stroke();return}
+ if(!buf)return;
+ if(!peaks){const c=buf.getChannelData(0),n=Math.max(1,Math.floor(W/3)),step=c.length/n;peaks=[];let mx=1e-4;for(let i=0;i<n;i++){let m=0;for(let j=Math.floor(i*step),e=Math.floor((i+1)*step);j<e;j+=4)m=Math.max(m,Math.abs(c[j]));peaks.push(m);mx=Math.max(mx,m)}peaks=peaks.map(v=>v/mx)}
+ const ph=cur()/buf.duration*W;peaks.forEach((v,i)=>{const x=i*3,h=Math.max(2,v*H*.85);g.fillStyle=x<ph?'#ff5a4e':'#4a4e5c';g.fillRect(x,(H-h)/2,2,h)});
+ g.fillStyle='#fff';g.fillRect(ph,0,2,H)}
+function tick(){if(ticking)return;ticking=true;const f=()=>{draw();ui();if(playing||rec||micSrc)requestAnimationFrame(f);else ticking=false};f()}
+const ro=new ResizeObserver(()=>{peaks=null;draw()});ro.observe(cvs);
+
+/* ---------- controls ---------- */
+$('board').addEventListener('input',e=>{const i=e.target;if(!i.dataset.p)return;S[i.dataset.p][i.dataset.c]=+i.value;$(i.id+'-o').textContent=fmt(i.value,i.dataset.u);apply()});
+$('board').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.stomp){S[b.dataset.stomp].on=S[b.dataset.stomp].on?0:1}else if(b.dataset.rt)S.reverb.type=b.dataset.rt;else return;syncUI();apply()});
+$('presets').addEventListener('click',e=>{const n=e.target.dataset.pre;if(!n)return;S=merge(PRESETS[n]);syncUI();apply();msg('Preset: '+n)});
+$('vol').oninput=e=>{S.vol=+e.target.value;$('volo').textContent=Math.round(S.vol*100)+'%';apply()};
+function apply(){save();if(chain)chain.update(S,bypass)}
+$('play').onclick=()=>{if(!buf)return;playing?stop():play(pos>=buf.duration?0:pos)};
+$('loop').onclick=()=>{loop=!loop;$('loop').setAttribute('aria-pressed',loop);if(src)src.loop=loop};
+$('ab').onclick=$('ab2').onclick=()=>{bypass=!bypass;$('ab').setAttribute('aria-pressed',bypass);apply();ui()};
+$('play2').onclick=()=>$('play').onclick();
+$('wave').onclick=e=>{if(!buf||rec)return;const r=$('wave').getBoundingClientRect(),t=(e.clientX-r.left)/r.width*buf.duration;if(playing)play(t);else{pos=t;draw();ui()}};
+$('file').onchange=async e=>{const f=e.target.files[0];if(f)decode(await f.arrayBuffer());e.target.value=''};
+$('wave').ondragover=e=>{e.preventDefault();$('wave').classList.add('drag')};
+$('wave').ondragleave=()=>$('wave').classList.remove('drag');
+$('wave').ondrop=async e=>{e.preventDefault();$('wave').classList.remove('drag');const f=e.dataTransfer.files[0];if(f)decode(await f.arrayBuffer())};
+const micErr=()=>msg(inClaude?'The microphone is blocked in this preview. Open the hosted link of the app to record, or upload a recording.':!window.isSecureContext||!navigator.mediaDevices?'Recording needs the https link of this app. Upload a recording instead, or open the hosted link.':'Microphone access was refused. Allow the microphone for this site in your browser settings, then try again.');
+function releaseMic(){if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}
+async function getMic(){try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}if(micStream)return micStream;micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});return micStream}
+$('rec').onclick=async()=>{ensure();
+ if(rec){rec.stop();return}
+ try{await getMic()}catch(e){micErr();return}
+ stop();const chunks=[];rec=new MediaRecorder(micStream);const mt=rec.mimeType;rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+ const tap=ctx.createMediaStreamSource(micStream);recAn=recAn||ctx.createAnalyser();recAn.fftSize=2048;tap.connect(recAn);
+ rec.onstop=async()=>{tap.disconnect();rec=null;$('rec').setAttribute('aria-pressed','false');$('rec').textContent='● Record';if(!micSrc)releaseMic();await decode(await new Blob(chunks,mt?{type:mt}:{}).arrayBuffer());ui()};
+ rec.start();recT0=performance.now();$('rec').setAttribute('aria-pressed','true');$('rec').textContent='■ Stop';msg('Recording. Press Stop when you finish singing.');tick()};
+$('mon').onclick=async()=>{ensure();
+ if(micSrc){micSrc.disconnect();micSrc=null;if(!rec)releaseMic();$('mon').setAttribute('aria-pressed','false');msg('');draw();ui();return}
+ try{await getMic()}catch(e){micErr();return}
+ micSrc=ctx.createMediaStreamSource(micStream);micSrc.connect(chain.input);$('mon').setAttribute('aria-pressed','true');msg('Live monitoring on. Wear headphones so the speakers do not feed back into the mic.');tick()};
+
+/* demo vocal: a synthesized "ah" melody with vibrato, so the pedals can be heard without a mic */
+$('demo').onclick=async()=>{ensure();const sr=44100,notes=[[57,.6],[60,.6],[64,.9],[62,.5],[60,.5],[59,.8],[57,1.4]],dur=notes.reduce((a,n)=>a+n[1],0)+.4;
+ const o=new OfflineAudioContext(1,Math.ceil(sr*dur),sr),osc=o.createOscillator(),vib=o.createOscillator(),vg=o.createGain(),env=o.createGain(),sum=o.createGain();
+ osc.type='sawtooth';vib.frequency.value=5.5;vib.connect(vg);vg.connect(osc.detune);vg.gain.value=0;vg.gain.setValueAtTime(0,0);
+ [[700,1,8],[1220,.5,10],[2600,.25,14]].forEach(([f,a,q])=>{const b=o.createBiquadFilter(),gg=o.createGain();b.type='bandpass';b.frequency.value=f;b.Q.value=q;gg.gain.value=a*4;osc.connect(b);b.connect(gg);gg.connect(sum)});
+ sum.connect(env);env.connect(o.destination);env.gain.value=0;let t=.05;
+ for(const[m,d]of notes){const f=440*2**((m-69)/12);osc.frequency.setValueAtTime(f,t);env.gain.setTargetAtTime(.5,t,.03);env.gain.setTargetAtTime(.38,t+.1,.1);vg.gain.setTargetAtTime(0,t,.01);vg.gain.setTargetAtTime(25,t+.25,.15);env.gain.setTargetAtTime(.05,t+d-.08,.02);t+=d}
+ env.gain.setTargetAtTime(0,t-.05,.05);osc.start(0);vib.start(0);setBuffer(await o.startRendering(),'Demo vocal loaded. Press Play, then try the presets and pedals.')};
+
+/* ---------- export ---------- */
+async function render(){const sr=buf.sampleRate,tail=Math.min(10,(S.reverb.on?S.reverb.decay+S.reverb.pre/1000:0)+(S.echo.on&&S.echo.fb>0?S.echo.time/1000*Math.log(.001)/Math.log(S.echo.fb):0)+.3);
+ const o=new OfflineAudioContext(2,Math.ceil((buf.duration+tail)*sr),sr),c=build(o);c.master.connect(o.destination);c.update(S,false,1);
+ const s=o.createBufferSource();s.buffer=buf;s.connect(c.input);s.start(0);const out=await o.startRendering();
+ let pk=0;for(let ch=0;ch<2;ch++)for(const v of out.getChannelData(ch))pk=Math.max(pk,Math.abs(v));
+ if(pk>.98)for(let ch=0;ch<2;ch++){const d=out.getChannelData(ch);for(let i=0;i<d.length;i++)d[i]*=.98/pk}
+ return out}
+const i16=d=>{const r=new Int16Array(d.length);for(let i=0;i<d.length;i++){const v=Math.max(-1,Math.min(1,d[i]));r[i]=v<0?v*32768:v*32767}return r};
+function wav(b){const L=i16(b.getChannelData(0)),R=i16(b.getChannelData(1)),n=L.length,ab=new ArrayBuffer(44+n*4),v=new DataView(ab),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+n*4,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,b.sampleRate,true);v.setUint32(28,b.sampleRate*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*4,true);
+ for(let i=0,o=44;i<n;i++,o+=4){v.setInt16(o,L[i],true);v.setInt16(o+2,R[i],true)}return new Blob([ab],{type:'audio/wav'})}
+function loadLame(){return window.lamejs?Promise.resolve():new Promise((ok,no)=>{const urls=['https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js','https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js'];const next=()=>{const u=urls.shift();if(!u)return no();const s=document.createElement('script');s.src=u;s.onload=()=>window.lamejs?ok():next();s.onerror=next;document.head.appendChild(s)};next()})}
+function mp3(b){const enc=new lamejs.Mp3Encoder(2,b.sampleRate,192),L=i16(b.getChannelData(0)),R=i16(b.getChannelData(1)),out=[];
+ for(let i=0;i<L.length;i+=1152){const m=enc.encodeBuffer(L.subarray(i,i+1152),R.subarray(i,i+1152));if(m.length)out.push(new Uint8Array(m))}const e=enc.flush();if(e.length)out.push(new Uint8Array(e));return new Blob(out,{type:'audio/mpeg'})}
+let dl=null;
+if(inClaude){window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{});$('xnote').textContent+=' In this preview, use MP3. WAV saving works when you open the page as a file.'}
+async function deliver(blob,name){
+ if(!inClaude){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return msg('Saved '+name)}
+ if(!dl)return msg('Saving is not available in this view. Open the page as a file to save.');
+ try{await dl.save({filename:name,data:blob});msg('Saved '+name)}catch(e){msg(e&&e.code==='rejected_extension'?'This preview cannot save WAV files. Use MP3, or open the page as a file for WAV.':e&&e.code==='declined'?'Save cancelled.':'Could not save the file here.')}}
+let lastWav=null;
+if(!inClaude&&navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'])],'t.wav',{type:'audio/wav'})]})){$('share').hidden=false;
+ $('share').onclick=async()=>{if(!buf)return;msg('Rendering...');const f=new File([wav(await render())],'vocal-fx-'+stamp()+'.wav',{type:'audio/wav'});try{await navigator.share({files:[f],title:'My vocal'});msg('')}catch(e){msg(e&&e.name==='AbortError'?'':'Sharing failed. Use Save WAV instead.')}}}
+const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())};
+$('wav').onclick=async()=>{if(!buf)return;msg('Rendering...');deliver(wav(await render()),'vocal-fx-'+stamp()+'.wav')};
+$('mp3').onclick=async()=>{if(!buf)return;msg('Rendering and encoding MP3...');try{await loadLame()}catch(e){return msg('The MP3 encoder could not load. Use Save WAV instead.')}deliver(mp3(await render()),'vocal-fx-'+stamp()+'.mp3')};
+syncUI();ui();
+if(!inClaude&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
