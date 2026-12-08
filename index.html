@@ -25,12 +25,11 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 .band{padding:max(clamp(20px,3vw,40px),env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) calc(clamp(20px,3vw,40px) + 70px + env(safe-area-inset-bottom)) max(4vw,16px,env(safe-area-inset-left));max-width:1240px;margin:0 auto}
-h1{font:800 clamp(30px,5vw,46px)/1.05 Archivo,sans-serif;margin:0 0 6px;text-wrap:balance}
+h1{font:800 clamp(26px,5vw,46px)/1.05 Archivo,sans-serif;margin:0;text-wrap:balance}
 .sub{color:var(--mut);margin:0;max-width:62ch}
-.deck{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:20px}
-.wave{position:relative;height:clamp(150px,24vw,230px);border-radius:12px;background:#0d0e11;overflow:hidden;cursor:pointer}
+.deck{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:16px}
+.wave[hidden]{display:none}.wave{margin-bottom:14px;position:relative;height:clamp(150px,24vw,230px);border-radius:12px;background:#0d0e11;overflow:hidden;cursor:pointer}
 .wave canvas{position:absolute;inset:0;width:100%;height:100%}
-.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mut);padding:16px;pointer-events:none}
 .wave.drag{outline:2px dashed var(--acc);outline-offset:-6px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
 button,.btn,input{touch-action:manipulation}
@@ -43,8 +42,8 @@ button[aria-pressed=true].tog{background:#3a3f4c;border-color:var(--ink)}
 button:disabled{opacity:.45;cursor:not-allowed}
 .btn input{display:none}
 .time{font:600 15px Inter;font-variant-numeric:tabular-nums;color:var(--mut);margin-left:auto;white-space:nowrap}
-.msg{color:#ffb4a8;font-size:14px;margin:10px 0 0;min-height:1em}
-.presets{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;margin-top:22px}
+.msg{color:#ffb4a8;font-size:14px;margin:10px 0 0}.msg:empty{display:none}
+.presets{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;margin-top:22px;scrollbar-width:none}.presets::-webkit-scrollbar{display:none}
 .presets button{flex:none}
 .presets button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1a0d0b}
 h2{font:800 22px/1.1 Archivo,sans-serif;margin:26px 0 4px}
@@ -74,18 +73,17 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .fab button{box-shadow:0 6px 20px rgba(0,0,0,.5);min-height:52px;padding:0 20px}
 @media(max-width:700px){.fab.show{display:flex}}
 @media(pointer:coarse){input[type=range]{height:40px}input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-11px}input[type=range]::-moz-range-thumb{width:22px;height:22px}}
-@media(max-width:600px){.time{margin-left:0;width:100%}.deck,.export{padding:12px;border-radius:14px}.row>button,.row>.btn{flex:1 1 auto;justify-content:center}.ph b{font-size:18px}}
+@media(max-width:600px){.chain-note{display:none}.wave{height:96px}.time{margin-left:0;width:100%}.deck,.export{padding:12px;border-radius:14px}.row>button,.row>.btn{flex:1 1 auto;justify-content:center}.ph b{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.ped{transition:none}}
 </style>
 </head>
 <body>
 <div class="band">
   <h1>Vocal FX pedalboard</h1>
-  <p class="sub">Record or drop in a vocal, stomp on the effects you want, and hear the result straight away. Everything runs in your browser, nothing is uploaded.</p>
 
   <section class="deck" aria-label="Vocal track">
-    <div class="wave" id="wave"><canvas id="cv"></canvas><div class="empty" id="empty">Record your voice, drop an audio file here, or load the demo vocal to try the pedals.</div></div>
-    <div class="row">
+    <div class="wave" id="wave" hidden><canvas id="cv"></canvas></div>
+    <div class="row" style="margin-top:0">
       <button class="primary" id="play" disabled>▶ Play</button>
       <button class="rec" id="rec" aria-pressed="false">● Record</button>
       <label class="btn">Upload file<input type="file" id="file" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.ogg"></label>
@@ -100,7 +98,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 
   <div class="presets" id="presets" aria-label="Presets"></div>
   <h2>Effects chain</h2>
-  <p class="note">Signal runs left to right: EQ, compressor, chorus, echo, reverb. Each pedal has its own on/off switch and wet/dry mix.</p>
+  <p class="note chain-note">Signal runs left to right: EQ, compressor, chorus, echo, reverb. Each pedal has its own on/off switch and wet/dry mix.</p>
   <div class="board" id="board"></div>
 
   <section class="export">
@@ -192,7 +190,7 @@ function cur(){if(!buf)return 0;if(!playing)return pos;let p=ctx.currentTime-sta
 function play(from){ensure();stop(true);src=ctx.createBufferSource();src.buffer=buf;src.loop=loop;src.connect(chain.input);startAt=ctx.currentTime-from;src.start(0,from);playing=true;
  const me=src;src.onended=()=>{if(src===me&&!loop){playing=false;pos=0;ui()}};ui();tick()}
 function stop(keep){if(src){const s=src;src=null;try{s.stop()}catch(e){}s.disconnect()}if(playing&&!keep)pos=cur();playing=false;ui()}
-function ui(){$('play').disabled=!buf;$('play').textContent=playing?'❚❚ Pause':'▶ Play';$('ab').disabled=!buf;$('wav').disabled=$('mp3').disabled=!buf;$('empty').style.display=buf||rec||micSrc?'none':'grid';
+function ui(){$('play').disabled=!buf;$('play').textContent=playing?'❚❚ Pause':'▶ Play';$('ab').disabled=!buf;$('wav').disabled=$('mp3').disabled=!buf;{const w=$('wave'),sh=!!(buf||rec||micSrc);if(w.hidden===sh){w.hidden=!sh;peaks=null;draw()}}
  $('fab').classList.toggle('show',!!buf);$('play2').textContent=$('play').textContent;$('ab2').setAttribute('aria-pressed',bypass);$('share').disabled=!buf;
  $('time').textContent=rec?'Recording '+mmss((performance.now()-recT0)/1000):mmss(cur())+' / '+mmss(buf?buf.duration:0)}
 function setBuffer(b,label){stop();buf=b;pos=0;peaks=null;draw();msg(label);ui()}
