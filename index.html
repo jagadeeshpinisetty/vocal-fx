@@ -46,6 +46,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .msg{color:#ffb4a8;font-size:14px;margin:10px 0 0;min-height:1em}
 .presets{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;margin-top:22px}
 .presets button{flex:none}
+.presets button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1a0d0b}
 h2{font:800 22px/1.1 Archivo,sans-serif;margin:26px 0 4px}
 .board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:14px;margin-top:12px}
 .ped{background:var(--c);color:var(--k);border-radius:16px;padding:14px 14px 16px;box-shadow:inset 0 2px 0 rgba(255,255,255,.25),0 8px 0 rgba(0,0,0,.35);display:flex;flex-direction:column;gap:8px;transition:filter .2s}
@@ -117,7 +118,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 <script>
 {
 const $=id=>document.getElementById(id);const inClaude=!!(window.claude&&window.claude.use);
-const DEF={eq:{on:1,mix:1,cut:90,low:1,mid:2,midF:3000,air:3},comp:{on:1,mix:1,thr:-22,ratio:4,gain:5},chorus:{on:0,mix:.3,rate:.7,depth:.5},echo:{on:0,mix:.22,time:330,fb:.3,tone:4500},reverb:{on:1,mix:.28,type:'hall',decay:2.2,pre:25,tone:8000},vol:.9};
+const DEF={preset:'Pop vocal',eq:{on:1,mix:1,cut:90,low:1,mid:2,midF:3000,air:3},comp:{on:1,mix:1,thr:-22,ratio:4,gain:5},chorus:{on:0,mix:.3,rate:.7,depth:.5},echo:{on:0,mix:.22,time:330,fb:.3,tone:4500},reverb:{on:1,mix:.28,type:'hall',decay:2.2,pre:25,tone:8000},vol:.9};
 const PRESETS={'Pop vocal':{},'Big ballad hall':{reverb:{on:1,mix:.4,type:'hall',decay:3.4,pre:40,tone:7000},echo:{on:1,mix:.15,time:420,fb:.35,tone:3500}},'Intimate room':{reverb:{on:1,mix:.2,type:'room',decay:.9,pre:8,tone:9000},comp:{on:1,mix:1,thr:-18,ratio:3,gain:3}},'Shimmer plate':{reverb:{on:1,mix:.35,type:'plate',decay:2.6,pre:15,tone:12000},chorus:{on:1,mix:.3,rate:.5,depth:.5},eq:{on:1,mix:1,cut:110,low:-1,mid:2,midF:3500,air:6}},'Dreamy chorus':{chorus:{on:1,mix:.5,rate:1.1,depth:.8},reverb:{on:1,mix:.45,type:'hall',decay:4,pre:30,tone:6000},echo:{on:1,mix:.2,time:500,fb:.45,tone:3000}},'50s slapback':{echo:{on:1,mix:.35,time:110,fb:.1,tone:3000},reverb:{on:1,mix:.15,type:'room',decay:.8,pre:5,tone:6000},eq:{on:1,mix:1,cut:150,low:-3,mid:4,midF:2000,air:-2}},'Dry':{eq:{on:0},comp:{on:0},chorus:{on:0},echo:{on:0},reverb:{on:0}}};
 let S;
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -133,10 +134,11 @@ const PEDALS=[
  {k:'reverb',n:'Reverb',d:'Room, hall or plate space',c:'#3a6fd8',t:'#fff',type:1,ctl:[['decay','Size',.3,6,.1,'s'],['pre','Pre-delay',0,150,1,'ms'],['tone','Brightness',1500,16000,100,'Hz']]}];
 const fmt=(v,u)=>u==='%'?Math.round(v*100)+'%':u==='Hz'&&v>=1000?(v/1000).toFixed(1)+' kHz':u==='dB'?(v>0?'+':'')+(+v).toFixed(1)+' dB':u==='s'?(+v).toFixed(1)+' s':u===':1'?(+v)+':1':Math.round(v*100)/100+' '+u;
 $('board').innerHTML=PEDALS.map(p=>`<div class="ped" id="p-${p.k}" style="--c:${p.c};--k:${p.t}"><div class="ph"><div><b>${p.n}</b><small>${p.d}</small></div><span class="led"></span></div>${p.type?`<div class="seg" role="group" aria-label="Reverb type">${['room','hall','plate'].map(t=>`<button data-rt="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>`:''}${[['mix','Wet / dry',0,1,.01,'%'],...p.ctl].map(c=>`<div class="ctl"><label for="${p.k}-${c[0]}">${c[1]}<output id="${p.k}-${c[0]}-o"></output></label><input type="range" id="${p.k}-${c[0]}" data-p="${p.k}" data-c="${c[0]}" data-u="${c[5]}" min="${c[2]}" max="${c[3]}" step="${c[4]}"></div>`).join('')}<button class="stomp" data-stomp="${p.k}">On / off</button></div>`).join('');
-$('presets').innerHTML=Object.keys(PRESETS).map(n=>`<button data-pre="${n}">${n}</button>`).join('');
+$('presets').innerHTML=Object.keys(PRESETS).map(n=>`<button data-pre="${n}" aria-pressed="false">${n}</button>`).join('');
 function syncUI(){for(const i of document.querySelectorAll('[data-p]')){i.value=S[i.dataset.p][i.dataset.c];$(i.id+'-o').textContent=fmt(i.value,i.dataset.u)}
  for(const p of PEDALS){const on=!!S[p.k].on;$('p-'+p.k).classList.toggle('off',!on);$('p-'+p.k).querySelector('.stomp').setAttribute("aria-pressed",on);$("p-"+p.k).querySelector(".stomp").textContent=on?"Bypass":"Switch on"}
  for(const b of document.querySelectorAll('[data-rt]'))b.setAttribute('aria-pressed',b.dataset.rt===S.reverb.type);
+ for(const b of document.querySelectorAll('[data-pre]'))b.setAttribute('aria-pressed',b.dataset.pre===S.preset);
  $('vol').value=S.vol;$('volo').textContent=Math.round(S.vol*100)+'%'}
 
 /* ---------- audio graph, shared by live preview and offline export ---------- */
@@ -209,9 +211,9 @@ function tick(){if(ticking)return;ticking=true;const f=()=>{draw();ui();if(playi
 const ro=new ResizeObserver(()=>{peaks=null;draw()});ro.observe(cvs);
 
 /* ---------- controls ---------- */
-$('board').addEventListener('input',e=>{const i=e.target;if(!i.dataset.p)return;S[i.dataset.p][i.dataset.c]=+i.value;$(i.id+'-o').textContent=fmt(i.value,i.dataset.u);apply()});
-$('board').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.stomp){S[b.dataset.stomp].on=S[b.dataset.stomp].on?0:1}else if(b.dataset.rt)S.reverb.type=b.dataset.rt;else return;syncUI();apply()});
-$('presets').addEventListener('click',e=>{const n=e.target.dataset.pre;if(!n)return;S=merge(PRESETS[n]);syncUI();apply();msg('Preset: '+n)});
+$('board').addEventListener('input',e=>{const i=e.target;if(!i.dataset.p)return;S[i.dataset.p][i.dataset.c]=+i.value;if(S.preset){S.preset='';syncUI()}$(i.id+'-o').textContent=fmt(i.value,i.dataset.u);apply()});
+$('board').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.stomp){S[b.dataset.stomp].on=S[b.dataset.stomp].on?0:1}else if(b.dataset.rt)S.reverb.type=b.dataset.rt;else return;S.preset='';syncUI();apply()});
+$('presets').addEventListener('click',e=>{const n=e.target.dataset.pre;if(!n)return;S=merge(PRESETS[n]);S.preset=n;syncUI();apply();msg('Preset: '+n)});
 $('vol').oninput=e=>{S.vol=+e.target.value;$('volo').textContent=Math.round(S.vol*100)+'%';apply()};
 function apply(){save();if(chain)chain.update(S,bypass)}
 $('play').onclick=()=>{if(!buf)return;playing?stop():play(pos>=buf.duration?0:pos)};
