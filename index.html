@@ -33,19 +33,24 @@ h1{font:800 clamp(26px,5vw,46px)/1.05 Archivo,sans-serif;margin:0;text-wrap:bala
 .wave.drag{outline:2px dashed var(--acc);outline-offset:-6px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
 button,.btn,input{touch-action:manipulation}
-button,.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#272a33;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
-button:hover,.btn:hover{background:#30343f}
+button,.btn{--b:#2c303a;--e:#15171c;font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:14px;border:0;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;position:relative;top:0;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--b),#fff 14%),var(--b) 55%,color-mix(in srgb,var(--b),#000 12%));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -2px 0 rgba(0,0,0,.18),0 4px 0 var(--e),0 6px 12px rgba(0,0,0,.45);
+ transition:top .07s,box-shadow .07s,filter .15s;-webkit-tap-highlight-color:transparent;user-select:none}
+.i{width:18px;height:18px;flex:none}
+button:hover,.btn:hover{filter:brightness(1.08)}
+button:active:not(:disabled),.btn:active,button[aria-pressed=true]{top:3px;box-shadow:inset 0 2px 4px rgba(0,0,0,.35),inset 0 -1px 0 rgba(255,255,255,.08),0 1px 0 var(--e),0 2px 4px rgba(0,0,0,.4)}
 button:focus-visible,.btn:focus-within,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-button.primary{background:var(--acc);border-color:var(--acc);color:#1a0d0b}
-button.rec[aria-pressed=true]{background:#d42d2d;border-color:#d42d2d;color:#fff}
-button[aria-pressed=true].tog{background:#3a3f4c;border-color:var(--ink)}
-button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{--b:#ff5a4e;--e:#a3261d;color:#1a0d0b}
+button.rec{--b:#3a2a2e;--e:#1c1214}button.rec .i{color:#ff5a4e}button.rec[aria-pressed=true]{--b:#d42d2d;--e:#7a1414;color:#fff}button.rec[aria-pressed=true] .i{color:#fff}
+button[aria-pressed=true].tog{--b:#3d4454;color:#fff}button[aria-pressed=true].tog .i{color:#ffb4a8}
+button:disabled{opacity:.45;cursor:not-allowed;filter:none}
 .btn input{display:none}
 .time{font:600 15px Inter;font-variant-numeric:tabular-nums;color:var(--mut);margin-left:auto;white-space:nowrap}
 .msg{color:#ffb4a8;font-size:14px;margin:10px 0 0}.msg:empty{display:none}
 .presets{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;margin-top:22px;scrollbar-width:none}.presets::-webkit-scrollbar{display:none}
 .presets button{flex:none}
-.presets button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1a0d0b}
+.presets{padding-bottom:12px}.presets .i{width:14px;height:14px;opacity:.5}.presets button[aria-pressed=true]{--b:#ff5a4e;--e:#a3261d;color:#1a0d0b}.presets button[aria-pressed=true] .i{opacity:1}
 h2{font:800 22px/1.1 Archivo,sans-serif;margin:26px 0 4px}
 .board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:14px;margin-top:12px}
 .ped{background:var(--c);color:var(--k);border-radius:16px;padding:14px 14px 16px;box-shadow:inset 0 2px 0 rgba(255,255,255,.25),0 8px 0 rgba(0,0,0,.35);display:flex;flex-direction:column;gap:8px;transition:filter .2s}
@@ -62,35 +67,50 @@ input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;ba
 input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:rgba(0,0,0,.28)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;margin-top:-8px;background:#202228;border:3px solid #e9e9ee}
 input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#202228;border:3px solid #e9e9ee}
-.stomp{width:100%;justify-content:center;background:rgba(0,0,0,.25);border-color:rgba(0,0,0,.3);color:inherit;margin-top:auto}
-.stomp:hover{background:rgba(0,0,0,.35)}
+.stomp{--b:#2a2c33;--e:#0c0d10;width:100%;justify-content:center;color:#f1efe9;margin-top:auto;min-height:50px;border-radius:12px}
+.stomp[aria-pressed=true] .i{color:#ff3b30;filter:drop-shadow(0 0 4px #ff3b30)}
 .seg{display:flex;gap:4px;background:rgba(0,0,0,.25);border-radius:999px;padding:3px}
-.seg button{flex:1;min-height:34px;padding:0 6px;font-size:13px;background:none;border:0;color:inherit}
-.seg button[aria-pressed=true]{background:rgba(255,255,255,.9);color:#111}
+.seg button{flex:1;min-height:34px;padding:0 6px;font-size:13px;background:none;box-shadow:none;border:0;color:inherit;justify-content:center;top:0}
+.seg button[aria-pressed=true]{background:rgba(255,255,255,.92);color:#111;top:0;box-shadow:0 2px 4px rgba(0,0,0,.25)}
 .export{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:26px}
 .note{font-size:13px;color:var(--mut);margin:8px 0 0}
 .fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;display:none;gap:8px}
-.fab button{box-shadow:0 6px 20px rgba(0,0,0,.5);min-height:52px;padding:0 20px}
+.fab button{min-height:52px;padding:0 20px}
 @media(max-width:700px){.fab.show{display:flex}}
 @media(pointer:coarse){input[type=range]{height:40px}input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-11px}input[type=range]::-moz-range-thumb{width:22px;height:22px}}
 @media(max-width:600px){.chain-note{display:none}.wave{height:96px}.time{margin-left:0;width:100%}.deck,.export{padding:12px;border-radius:14px}.row>button,.row>.btn{flex:1 1 auto;justify-content:center}.ph b{font-size:18px}}
-@media(prefers-reduced-motion:reduce){.ped{transition:none}}
+@media(prefers-reduced-motion:reduce){.ped,button,.btn{transition:none}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></g></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="2.5" fill="currentColor"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7 8.5 12 4l5 4.5M4.5 15v3.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5.5l11-2.5v12.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="currentColor"/><circle cx="17.5" cy="15.5" r="3" fill="currentColor"/></symbol>
+<symbol id="i-loop" viewBox="0 0 24 24"><path d="M4 11V9.5A3.5 3.5 0 0 1 7.5 6H19m-3-3 3 3-3 3M20 13v1.5a3.5 3.5 0 0 1-3.5 3.5H5m3 3-3-3 3-3" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-ear" viewBox="0 0 24 24"><path d="M7 9.5a5 5 0 0 1 10 0c0 3-3 3.5-3 6.5a3 3 0 0 1-5.5 1.6M10 10a2 2 0 0 1 4 0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></symbol>
+<symbol id="i-head" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><rect x="3" y="13.5" width="5" height="7" rx="2" fill="currentColor"/><rect x="16" y="13.5" width="5" height="7" rx="2" fill="currentColor"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5 12 15l5-4.5M4.5 19.5h15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/></g></symbol>
+<symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3.5v8M7 6.5a7 7 0 1 0 10 0" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.3 6.2L21 9.5l-5.2 4.2 1.8 6.5L12 16.5l-5.6 3.7 1.8-6.5L3 9.5l6.7-.3z" fill="currentColor"/></symbol>
+</defs></svg>
 <div class="band">
   <h1>Vocal FX pedalboard</h1>
 
   <section class="deck" aria-label="Vocal track">
     <div class="wave" id="wave" hidden><canvas id="cv"></canvas></div>
     <div class="row" style="margin-top:0">
-      <button class="primary" id="play" disabled>▶ Play</button>
-      <button class="rec" id="rec" aria-pressed="false">● Record</button>
-      <label class="btn">Upload file<input type="file" id="file" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.ogg"></label>
-      <button id="demo">Demo vocal</button>
-      <button class="tog" id="loop" aria-pressed="true">Loop</button>
-      <button class="tog" id="ab" aria-pressed="false" disabled>Hear original</button>
-      <button class="tog" id="mon" aria-pressed="false" title="Use headphones">Live mic through FX</button>
+      <button class="primary" id="play" disabled><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Play</button>
+      <button class="rec" id="rec" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg>Record</button>
+      <label class="btn"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg>Upload<input type="file" id="file" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.ogg"></label>
+      <button id="demo"><svg class="i" aria-hidden="true"><use href="#i-note"/></svg>Demo vocal</button>
+      <button class="tog" id="loop" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#i-loop"/></svg>Loop</button>
+      <button class="tog" id="ab" aria-pressed="false" disabled><svg class="i" aria-hidden="true"><use href="#i-ear"/></svg>Hear original</button>
+      <button class="tog" id="mon" aria-pressed="false" title="Use headphones"><svg class="i" aria-hidden="true"><use href="#i-head"/></svg>Live mic</button>
       <span class="time" id="time">0:00 / 0:00</span>
     </div>
     <p class="msg" id="msg" role="status"></p>
@@ -105,17 +125,18 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
     <h2 style="margin-top:0">Export</h2>
     <div class="row">
       <label class="ctl" style="flex:1 1 220px"><label>Output volume <output id="volo"></output></label><input type="range" id="vol" min="0" max="1.5" step="0.01"></label>
-      <button class="primary" id="wav" disabled>Save WAV</button>
-      <button id="mp3" disabled>Save MP3</button>
-      <button id="share" disabled hidden>Share</button>
+      <button class="primary" id="wav" disabled><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>WAV</button>
+      <button id="mp3" disabled><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>MP3</button>
+      <button id="share" disabled hidden><svg class="i" aria-hidden="true"><use href="#i-share"/></svg>Share</button>
     </div>
     <p class="note" id="xnote">The export includes the reverb and echo tails, and is gently limited so it never clips.</p>
   </section>
 </div>
-<div class="fab" id="fab"><button class="tog" id="ab2" aria-pressed="false">Original</button><button class="primary" id="play2">▶ Play</button></div>
+<div class="fab" id="fab"><button class="tog" id="ab2" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-ear"/></svg>Original</button><button class="primary" id="play2"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Play</button></div>
 <script>
 {
-const $=id=>document.getElementById(id);const inClaude=!!(window.claude&&window.claude.use);
+const $=id=>document.getElementById(id);
+const lab=(el,ic,t)=>{const k=ic+t;if(el.dataset.l===k)return;el.dataset.l=k;el.innerHTML='<svg class="i" aria-hidden="true"><use href="#i-'+ic+'"/></svg>'+t};const inClaude=!!(window.claude&&window.claude.use);
 const DEF={preset:'Pop vocal',eq:{on:1,mix:1,cut:90,low:1,mid:2,midF:3000,air:3},comp:{on:1,mix:1,thr:-22,ratio:4,gain:5},chorus:{on:0,mix:.3,rate:.7,depth:.5},echo:{on:0,mix:.22,time:330,fb:.3,tone:4500},reverb:{on:1,mix:.28,type:'hall',decay:2.2,pre:25,tone:8000},vol:.9};
 const PRESETS={'Pop vocal':{},'Big ballad hall':{reverb:{on:1,mix:.4,type:'hall',decay:3.4,pre:40,tone:7000},echo:{on:1,mix:.15,time:420,fb:.35,tone:3500}},'Intimate room':{reverb:{on:1,mix:.2,type:'room',decay:.9,pre:8,tone:9000},comp:{on:1,mix:1,thr:-18,ratio:3,gain:3}},'Shimmer plate':{reverb:{on:1,mix:.35,type:'plate',decay:2.6,pre:15,tone:12000},chorus:{on:1,mix:.3,rate:.5,depth:.5},eq:{on:1,mix:1,cut:110,low:-1,mid:2,midF:3500,air:6}},'Dreamy chorus':{chorus:{on:1,mix:.5,rate:1.1,depth:.8},reverb:{on:1,mix:.45,type:'hall',decay:4,pre:30,tone:6000},echo:{on:1,mix:.2,time:500,fb:.45,tone:3000}},'50s slapback':{echo:{on:1,mix:.35,time:110,fb:.1,tone:3000},reverb:{on:1,mix:.15,type:'room',decay:.8,pre:5,tone:6000},eq:{on:1,mix:1,cut:150,low:-3,mid:4,midF:2000,air:-2}},'Dry':{eq:{on:0},comp:{on:0},chorus:{on:0},echo:{on:0},reverb:{on:0}}};
 let S;
@@ -131,10 +152,10 @@ const PEDALS=[
  {k:'echo',n:'Echo',d:'Repeats that trail off',c:'#f0a020',t:'#2a1a00',ctl:[['time','Time',40,1200,5,'ms'],['fb','Repeats',0,.85,.01,'%'],['tone','Tone',800,12000,100,'Hz']]},
  {k:'reverb',n:'Reverb',d:'Room, hall or plate space',c:'#3a6fd8',t:'#fff',type:1,ctl:[['decay','Size',.3,6,.1,'s'],['pre','Pre-delay',0,150,1,'ms'],['tone','Brightness',1500,16000,100,'Hz']]}];
 const fmt=(v,u)=>u==='%'?Math.round(v*100)+'%':u==='Hz'&&v>=1000?(v/1000).toFixed(1)+' kHz':u==='dB'?(v>0?'+':'')+(+v).toFixed(1)+' dB':u==='s'?(+v).toFixed(1)+' s':u===':1'?(+v)+':1':Math.round(v*100)/100+' '+u;
-$('board').innerHTML=PEDALS.map(p=>`<div class="ped" id="p-${p.k}" style="--c:${p.c};--k:${p.t}"><div class="ph"><div><b>${p.n}</b><small>${p.d}</small></div><span class="led"></span></div>${p.type?`<div class="seg" role="group" aria-label="Reverb type">${['room','hall','plate'].map(t=>`<button data-rt="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>`:''}${[['mix','Wet / dry',0,1,.01,'%'],...p.ctl].map(c=>`<div class="ctl"><label for="${p.k}-${c[0]}">${c[1]}<output id="${p.k}-${c[0]}-o"></output></label><input type="range" id="${p.k}-${c[0]}" data-p="${p.k}" data-c="${c[0]}" data-u="${c[5]}" min="${c[2]}" max="${c[3]}" step="${c[4]}"></div>`).join('')}<button class="stomp" data-stomp="${p.k}">On / off</button></div>`).join('');
-$('presets').innerHTML=Object.keys(PRESETS).map(n=>`<button data-pre="${n}" aria-pressed="false">${n}</button>`).join('');
+$('board').innerHTML=PEDALS.map(p=>`<div class="ped" id="p-${p.k}" style="--c:${p.c};--k:${p.t}"><div class="ph"><div><b>${p.n}</b><small>${p.d}</small></div><span class="led"></span></div>${p.type?`<div class="seg" role="group" aria-label="Reverb type">${['room','hall','plate'].map(t=>`<button data-rt="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>`:''}${[['mix','Wet / dry',0,1,.01,'%'],...p.ctl].map(c=>`<div class="ctl"><label for="${p.k}-${c[0]}">${c[1]}<output id="${p.k}-${c[0]}-o"></output></label><input type="range" id="${p.k}-${c[0]}" data-p="${p.k}" data-c="${c[0]}" data-u="${c[5]}" min="${c[2]}" max="${c[3]}" step="${c[4]}"></div>`).join('')}<button class="stomp" data-stomp="${p.k}"></button></div>`).join('');
+$('presets').innerHTML=Object.keys(PRESETS).map(n=>`<button data-pre="${n}" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg>${n}</button>`).join('');
 function syncUI(){for(const i of document.querySelectorAll('[data-p]')){i.value=S[i.dataset.p][i.dataset.c];$(i.id+'-o').textContent=fmt(i.value,i.dataset.u)}
- for(const p of PEDALS){const on=!!S[p.k].on;$('p-'+p.k).classList.toggle('off',!on);$('p-'+p.k).querySelector('.stomp').setAttribute("aria-pressed",on);$("p-"+p.k).querySelector(".stomp").textContent=on?"Bypass":"Switch on"}
+ for(const p of PEDALS){const on=!!S[p.k].on;$('p-'+p.k).classList.toggle('off',!on);$('p-'+p.k).querySelector('.stomp').setAttribute("aria-pressed",on);lab($("p-"+p.k).querySelector(".stomp"),"power",on?"Bypass":"Switch on")}
  for(const b of document.querySelectorAll('[data-rt]'))b.setAttribute('aria-pressed',b.dataset.rt===S.reverb.type);
  for(const b of document.querySelectorAll('[data-pre]'))b.setAttribute('aria-pressed',b.dataset.pre===S.preset);
  $('vol').value=S.vol;$('volo').textContent=Math.round(S.vol*100)+'%'}
@@ -190,8 +211,8 @@ function cur(){if(!buf)return 0;if(!playing)return pos;let p=ctx.currentTime-sta
 function play(from){ensure();stop(true);src=ctx.createBufferSource();src.buffer=buf;src.loop=loop;src.connect(chain.input);startAt=ctx.currentTime-from;src.start(0,from);playing=true;
  const me=src;src.onended=()=>{if(src===me&&!loop){playing=false;pos=0;ui()}};ui();tick()}
 function stop(keep){if(src){const s=src;src=null;try{s.stop()}catch(e){}s.disconnect()}if(playing&&!keep)pos=cur();playing=false;ui()}
-function ui(){$('play').disabled=!buf;$('play').textContent=playing?'❚❚ Pause':'▶ Play';$('ab').disabled=!buf;$('wav').disabled=$('mp3').disabled=!buf;{const w=$('wave'),sh=!!(buf||rec||micSrc);if(w.hidden===sh){w.hidden=!sh;peaks=null;draw()}}
- $('fab').classList.toggle('show',!!buf);$('play2').textContent=$('play').textContent;$('ab2').setAttribute('aria-pressed',bypass);$('share').disabled=!buf;
+function ui(){$('play').disabled=!buf;lab($('play'),playing?'pause':'play',playing?'Pause':'Play');lab($('play2'),playing?'pause':'play',playing?'Pause':'Play');$('ab').disabled=!buf;$('wav').disabled=$('mp3').disabled=!buf;{const w=$('wave'),sh=!!(buf||rec||micSrc);if(w.hidden===sh){w.hidden=!sh;peaks=null;draw()}}
+ $('fab').classList.toggle('show',!!buf);$('ab2').setAttribute('aria-pressed',bypass);$('share').disabled=!buf;
  $('time').textContent=rec?'Recording '+mmss((performance.now()-recT0)/1000):mmss(cur())+' / '+mmss(buf?buf.duration:0)}
 function setBuffer(b,label){stop();buf=b;pos=0;peaks=null;draw();msg(label);ui()}
 async function decode(ab){ensure();try{setBuffer(await ctx.decodeAudioData(ab),'')}catch(e){msg('That file could not be read as audio. Try a WAV, MP3, M4A or OGG file.')}}
@@ -231,8 +252,8 @@ $('rec').onclick=async()=>{ensure();
  try{await getMic()}catch(e){micErr();return}
  stop();const chunks=[];rec=new MediaRecorder(micStream);const mt=rec.mimeType;rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
  const tap=ctx.createMediaStreamSource(micStream);recAn=recAn||ctx.createAnalyser();recAn.fftSize=2048;tap.connect(recAn);
- rec.onstop=async()=>{tap.disconnect();rec=null;$('rec').setAttribute('aria-pressed','false');$('rec').textContent='● Record';if(!micSrc)releaseMic();await decode(await new Blob(chunks,mt?{type:mt}:{}).arrayBuffer());ui()};
- rec.start();recT0=performance.now();$('rec').setAttribute('aria-pressed','true');$('rec').textContent='■ Stop';msg('Recording. Press Stop when you finish singing.');tick()};
+ rec.onstop=async()=>{tap.disconnect();rec=null;$('rec').setAttribute('aria-pressed','false');lab($('rec'),'mic','Record');if(!micSrc)releaseMic();await decode(await new Blob(chunks,mt?{type:mt}:{}).arrayBuffer());ui()};
+ rec.start();recT0=performance.now();$('rec').setAttribute('aria-pressed','true');lab($('rec'),'stop','Stop');msg('Recording. Press Stop when you finish singing.');tick()};
 $('mon').onclick=async()=>{ensure();
  if(micSrc){micSrc.disconnect();micSrc=null;if(!rec)releaseMic();$('mon').setAttribute('aria-pressed','false');msg('');draw();ui();return}
  try{await getMic()}catch(e){micErr();return}
