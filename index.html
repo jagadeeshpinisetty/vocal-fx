@@ -229,8 +229,8 @@ function build(ctx){
  return{input,master,update}}
 
 /* ---------- live engine ---------- */
-let ctx,chain,an,buf=null,src=null,startAt=0,pos=0,playing=false,bypass=false,loop=true,peaks=null,micStream=null,micSrc=null,rec=null,recT0=0,recAn=null,ticking=false;
-function ensure(){try{if(navigator.audioSession&&!micStream)navigator.audioSession.type='playback'}catch(e){}if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();chain=build(ctx);an=ctx.createAnalyser();an.fftSize=2048;chain.master.connect(an);an.connect(ctx.destination);chain.update(S,bypass,1)}if(ctx.state==='suspended')ctx.resume();return ctx}
+let ctx,chain,an,buf=null,src=null,startAt=0,pos=0,playing=false,bypass=false,loop=true,peaks=null,micStream=null,micSrc=null,liveStream=null,liveIn=null,howl=0,rec=null,recT0=0,recAn=null,ticking=false;
+function ensure(){try{if(navigator.audioSession&&!micStream)navigator.audioSession.type='playback'}catch(e){}if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;try{ctx=new AC({latencyHint:'interactive'})}catch(e){ctx=new AC()}chain=build(ctx);an=ctx.createAnalyser();an.fftSize=2048;chain.master.connect(an);an.connect(ctx.destination);chain.update(S,bypass,1)}if(ctx.state==='suspended')ctx.resume();return ctx}
 const msg=t=>$('msg').textContent=t||'';
 const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 function cur(){if(!buf)return 0;if(!playing)return pos;let p=ctx.currentTime-startAt;return loop?p%buf.duration:Math.min(p,buf.duration)}
@@ -252,7 +252,7 @@ function draw(){const W=cvs.clientWidth,H=cvs.clientHeight,r=devicePixelRatio||1
  if(!peaks){const c=buf.getChannelData(0),n=Math.max(1,Math.floor(W/3)),step=c.length/n;peaks=[];let mx=1e-4;for(let i=0;i<n;i++){let m=0;for(let j=Math.floor(i*step),e=Math.floor((i+1)*step);j<e;j+=4)m=Math.max(m,Math.abs(c[j]));peaks.push(m);mx=Math.max(mx,m)}peaks=peaks.map(v=>v/mx)}
  const ph=cur()/buf.duration*W;peaks.forEach((v,i)=>{const x=i*3,h=Math.max(2,v*H*.85);g.fillStyle=x<ph?'#ff5a4e':'#4a4e5c';g.fillRect(x,(H-h)/2,2,h)});
  g.fillStyle='#fff';g.fillRect(ph,0,2,H)}
-function tick(){if(ticking)return;ticking=true;const f=()=>{draw();ui();if(playing||rec||micSrc)requestAnimationFrame(f);else ticking=false};f()}
+function tick(){if(ticking)return;ticking=true;const f=()=>{draw();ui();if(micSrc)guard();if(playing||rec||micSrc)requestAnimationFrame(f);else ticking=false};f()}
 const ro=new ResizeObserver(()=>{peaks=null;draw()});ro.observe(cvs);
 
 /* ---------- controls ---------- */
@@ -271,19 +271,32 @@ $('wave').ondragover=e=>{e.preventDefault();$('wave').classList.add('drag')};
 $('wave').ondragleave=()=>$('wave').classList.remove('drag');
 $('wave').ondrop=async e=>{e.preventDefault();$('wave').classList.remove('drag');const f=e.dataTransfer.files[0];if(f)decode(await f.arrayBuffer())};
 const micErr=()=>msg(inClaude?'The microphone is blocked in this preview. Open the hosted link of the app to record, or upload a recording.':!window.isSecureContext||!navigator.mediaDevices?'Recording needs the https link of this app. Upload a recording instead, or open the hosted link.':'Microphone access was refused. Allow the microphone for this site in your browser settings, then try again.');
-function releaseMic(){if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}
+function releaseMic(){if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}try{if(navigator.audioSession&&!micSrc)navigator.audioSession.type='playback'}catch(e){}}
 async function getMic(){try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}if(micStream)return micStream;micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});return micStream}
 $('rec').onclick=async()=>{ensure();
  if(rec){rec.stop();return}
  try{await getMic()}catch(e){micErr();return}
  stop();const chunks=[];rec=new MediaRecorder(micStream);const mt=rec.mimeType;rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
  const tap=ctx.createMediaStreamSource(micStream);recAn=recAn||ctx.createAnalyser();recAn.fftSize=2048;tap.connect(recAn);
- rec.onstop=async()=>{tap.disconnect();rec=null;$('rec').setAttribute('aria-pressed','false');lab($('rec'),'mic','Record');if(!micSrc)releaseMic();await decode(await new Blob(chunks,mt?{type:mt}:{}).arrayBuffer());ui()};
+ rec.onstop=async()=>{tap.disconnect();rec=null;$('rec').setAttribute('aria-pressed','false');lab($('rec'),'mic','Record');releaseMic();await decode(await new Blob(chunks,mt?{type:mt}:{}).arrayBuffer());ui()};
  rec.start();recT0=performance.now();$('rec').setAttribute('aria-pressed','true');lab($('rec'),'stop','Stop');msg('Recording. Press Stop when you finish singing.');tick()};
+/* Live monitoring: its own mic stream with the phone's echo cancellation on, so the speaker is not picked up again,
+   plus a howl guard that switches live off if feedback starts. */
+function liveOff(why){if(!micSrc)return;micSrc.disconnect();micSrc=null;liveIn.disconnect();liveIn=null;if(liveStream){liveStream.getTracks().forEach(t=>t.stop());liveStream=null}
+ const t=ctx.currentTime;chain.master.gain.cancelScheduledValues(t);chain.master.gain.setValueAtTime(0,t);chain.master.gain.setTargetAtTime(S.vol,t+.4,.05);
+ if(!micStream&&!rec)releaseMic();$('mon').setAttribute('aria-pressed','false');msg(why||'');draw();ui()}
+const fd=new Float32Array(1024);
+function guard(){an.getFloatFrequencyData(fd);let mx=-200,mi=0,sum=0,n=0;for(let i=8;i<fd.length;i++){const v=fd[i];if(v>mx){mx=v;mi=i}if(v>-160){sum+=v;n++}}
+ const avg=n?sum/n:-160,steady=Math.abs(mi-guard.bin)<=1;guard.bin=mi;
+ howl=(mx>-24&&mx-avg>30&&steady)?howl+1:0;
+ if(howl>60)liveOff('Live mic switched off because the speaker was feeding back into the mic (the whistling sound). Use wired headphones for live mode.')}
 $('mon').onclick=async()=>{ensure();
- if(micSrc){micSrc.disconnect();micSrc=null;if(!rec)releaseMic();$('mon').setAttribute('aria-pressed','false');msg('');draw();ui();return}
- try{await getMic()}catch(e){micErr();return}
- micSrc=ctx.createMediaStreamSource(micStream);micSrc.connect(chain.input);$('mon').setAttribute('aria-pressed','true');msg('Live monitoring on. Wear headphones so the speakers do not feed back into the mic.');tick()};
+ if(micSrc){liveOff();return}
+ try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
+ try{liveStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false,latency:0,channelCount:1}})}catch(e){micErr();return}
+ howl=0;micSrc=ctx.createMediaStreamSource(liveStream);liveIn=ctx.createGain();liveIn.gain.value=.8;micSrc.connect(liveIn);liveIn.connect(chain.input);
+ const ms=Math.round(((ctx.baseLatency||0)+(ctx.outputLatency||0))*1000);
+ $('mon').setAttribute('aria-pressed','true');msg('Live mic on. Use wired headphones: Bluetooth adds a lot of delay, and the speaker can whistle.'+(ms?' Phone audio delay is about '+ms+' ms.':''));tick()};
 
 /* demo vocal: a synthesized "ah" melody with vibrato, so the pedals can be heard without a mic */
 $('demo').onclick=async()=>{ensure();const sr=44100,notes=[[57,.6],[60,.6],[64,.9],[62,.5],[60,.5],[59,.8],[57,1.4]],dur=notes.reduce((a,n)=>a+n[1],0)+.4;
