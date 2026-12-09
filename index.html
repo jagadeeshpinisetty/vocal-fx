@@ -76,7 +76,17 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .note{font-size:13px;color:var(--mut);margin:8px 0 0}
 .fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;display:none;gap:8px}
 .fab button{min-height:52px;padding:0 20px}
-@media(max-width:700px){.fab.show{display:flex}}
+.tabs{display:none}
+@media(max-width:700px){.fab.show{display:flex}
+ .chain-h{display:none}.presets{margin-top:14px}
+ .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;position:sticky;top:0;z-index:4;background:var(--bg);padding:10px 0 12px;margin-top:4px}
+ .tabs button{--b:#262930;flex-direction:column;gap:3px;min-height:58px;padding:6px 2px;font-size:12px;border-radius:12px;justify-content:center}
+ .tabs .sw{width:22px;height:14px;border-radius:4px;background:var(--c);position:relative;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+ .tabs .sw i{position:absolute;right:-3px;top:-3px;width:8px;height:8px;border-radius:50%;background:#3b1010}
+ .tabs .on .sw i{background:#ff3b30;box-shadow:0 0 6px #ff3b30}
+ .tabs button[aria-selected=true]{--b:#3d4454;top:3px;color:#fff;box-shadow:inset 0 0 0 2px var(--c),0 1px 0 var(--e)}
+ .board{margin-top:0}.board .ped{display:none}.board .ped.cur{display:flex}
+ .ctl{margin-top:-2px}}
 @media(pointer:coarse){input[type=range]{height:40px}input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-11px}input[type=range]::-moz-range-thumb{width:22px;height:22px}}
 @media(max-width:600px){.chain-note{display:none}.wave{height:96px}.time{margin-left:0;width:100%}.deck,.export{padding:12px;border-radius:14px}.row>button,.row>.btn{flex:1 1 auto;justify-content:center}.ph b{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.ped,button,.btn{transition:none}}
@@ -117,8 +127,9 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   </section>
 
   <div class="presets" id="presets" aria-label="Presets"></div>
-  <h2>Effects chain</h2>
+  <h2 class="chain-h">Effects chain</h2>
   <p class="note chain-note">Signal runs left to right: EQ, compressor, chorus, echo, reverb. Each pedal has its own on/off switch and wet/dry mix.</p>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Pedals"></div>
   <div class="board" id="board"></div>
 
   <section class="export">
@@ -146,16 +157,23 @@ try{S=JSON.parse(localStorage.getItem('vocalfx'))}catch(e){}
 if(!S||!S.reverb)S=clone(DEF);
 const save=()=>{try{localStorage.setItem('vocalfx',JSON.stringify(S))}catch(e){}};
 const PEDALS=[
- {k:'eq',n:'Vocal EQ',d:'Clean up and add sparkle',c:'#e9dfc6',t:'#1d1b16',ctl:[['cut','Low cut',20,300,1,'Hz'],['low','Warmth',-12,12,.5,'dB'],['mid','Presence',-12,12,.5,'dB'],['midF','Presence freq',800,6000,50,'Hz'],['air','Air',-12,12,.5,'dB']]},
- {k:'comp',n:'Compressor',d:'Evens out loud and soft',c:'#d64545',t:'#fff',ctl:[['thr','Threshold',-50,0,1,'dB'],['ratio','Ratio',1,20,.5,':1'],['gain','Makeup',0,18,.5,'dB']]},
- {k:'chorus',n:'Chorus',d:'Doubled, shimmering voice',c:'#2bb3a3',t:'#06201d',ctl:[['rate','Speed',.1,5,.05,'Hz'],['depth','Depth',0,1,.01,'%']]},
- {k:'echo',n:'Echo',d:'Repeats that trail off',c:'#f0a020',t:'#2a1a00',ctl:[['time','Time',40,1200,5,'ms'],['fb','Repeats',0,.85,.01,'%'],['tone','Tone',800,12000,100,'Hz']]},
- {k:'reverb',n:'Reverb',d:'Room, hall or plate space',c:'#3a6fd8',t:'#fff',type:1,ctl:[['decay','Size',.3,6,.1,'s'],['pre','Pre-delay',0,150,1,'ms'],['tone','Brightness',1500,16000,100,'Hz']]}];
+ {k:'eq',s:'EQ',n:'Vocal EQ',d:'Clean up and add sparkle',c:'#e9dfc6',t:'#1d1b16',ctl:[['cut','Low cut',20,300,1,'Hz'],['low','Warmth',-12,12,.5,'dB'],['mid','Presence',-12,12,.5,'dB'],['midF','Presence freq',800,6000,50,'Hz'],['air','Air',-12,12,.5,'dB']]},
+ {k:'comp',s:'Comp',n:'Compressor',d:'Evens out loud and soft',c:'#d64545',t:'#fff',ctl:[['thr','Threshold',-50,0,1,'dB'],['ratio','Ratio',1,20,.5,':1'],['gain','Makeup',0,18,.5,'dB']]},
+ {k:'chorus',s:'Chorus',n:'Chorus',d:'Doubled, shimmering voice',c:'#2bb3a3',t:'#06201d',ctl:[['rate','Speed',.1,5,.05,'Hz'],['depth','Depth',0,1,.01,'%']]},
+ {k:'echo',s:'Echo',n:'Echo',d:'Repeats that trail off',c:'#f0a020',t:'#2a1a00',ctl:[['time','Time',40,1200,5,'ms'],['fb','Repeats',0,.85,.01,'%'],['tone','Tone',800,12000,100,'Hz']]},
+ {k:'reverb',s:'Reverb',n:'Reverb',d:'Room, hall or plate space',c:'#3a6fd8',t:'#fff',type:1,ctl:[['decay','Size',.3,6,.1,'s'],['pre','Pre-delay',0,150,1,'ms'],['tone','Brightness',1500,16000,100,'Hz']]}];
 const fmt=(v,u)=>u==='%'?Math.round(v*100)+'%':u==='Hz'&&v>=1000?(v/1000).toFixed(1)+' kHz':u==='dB'?(v>0?'+':'')+(+v).toFixed(1)+' dB':u==='s'?(+v).toFixed(1)+' s':u===':1'?(+v)+':1':Math.round(v*100)/100+' '+u;
 $('board').innerHTML=PEDALS.map(p=>`<div class="ped" id="p-${p.k}" style="--c:${p.c};--k:${p.t}"><div class="ph"><div><b>${p.n}</b><small>${p.d}</small></div><span class="led"></span></div>${p.type?`<div class="seg" role="group" aria-label="Reverb type">${['room','hall','plate'].map(t=>`<button data-rt="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>`:''}${[['mix','Wet / dry',0,1,.01,'%'],...p.ctl].map(c=>`<div class="ctl"><label for="${p.k}-${c[0]}">${c[1]}<output id="${p.k}-${c[0]}-o"></output></label><input type="range" id="${p.k}-${c[0]}" data-p="${p.k}" data-c="${c[0]}" data-u="${c[5]}" min="${c[2]}" max="${c[3]}" step="${c[4]}"></div>`).join('')}<button class="stomp" data-stomp="${p.k}"></button></div>`).join('');
+$('tabs').innerHTML=PEDALS.map(p=>`<button role="tab" data-tab="${p.k}" style="--c:${p.c}"><span class="sw"><i></i></span>${p.s}</button>`).join('');
+let tab='reverb';try{tab=localStorage.getItem('vocalfx-tab')||tab}catch(e){}
+function showTab(k){tab=k;try{localStorage.setItem('vocalfx-tab',k)}catch(e){}for(const p of PEDALS){$('p-'+p.k).classList.toggle('cur',p.k===k);const b=document.querySelector(`[data-tab=${p.k}]`);b.setAttribute('aria-selected',p.k===k)}}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)});
+let sx=null,sy=0;$('board').addEventListener('touchstart',e=>{if(e.target.closest('input,button')){sx=null;return}sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+$('board').addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)<50||Math.abs(dy)>Math.abs(dx))return;const i=PEDALS.findIndex(p=>p.k===tab),n=PEDALS[(i+(dx<0?1:PEDALS.length-1))%PEDALS.length];showTab(n.k)});
+showTab(tab);
 $('presets').innerHTML=Object.keys(PRESETS).map(n=>`<button data-pre="${n}" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg>${n}</button>`).join('');
 function syncUI(){for(const i of document.querySelectorAll('[data-p]')){i.value=S[i.dataset.p][i.dataset.c];$(i.id+'-o').textContent=fmt(i.value,i.dataset.u)}
- for(const p of PEDALS){const on=!!S[p.k].on;$('p-'+p.k).classList.toggle('off',!on);$('p-'+p.k).querySelector('.stomp').setAttribute("aria-pressed",on);lab($("p-"+p.k).querySelector(".stomp"),"power",on?"Bypass":"Switch on")}
+ for(const p of PEDALS){const on=!!S[p.k].on;document.querySelector(`[data-tab=${p.k}]`).classList.toggle('on',on);$('p-'+p.k).classList.toggle('off',!on);$('p-'+p.k).querySelector('.stomp').setAttribute("aria-pressed",on);lab($("p-"+p.k).querySelector(".stomp"),"power",on?"Bypass":"Switch on")}
  for(const b of document.querySelectorAll('[data-rt]'))b.setAttribute('aria-pressed',b.dataset.rt===S.reverb.type);
  for(const b of document.querySelectorAll('[data-pre]'))b.setAttribute('aria-pressed',b.dataset.pre===S.preset);
  $('vol').value=S.vol;$('volo').textContent=Math.round(S.vol*100)+'%'}
